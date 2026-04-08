@@ -6,7 +6,7 @@ mod instructions;
 
 use instructions::*;
 
-declare_id!("3CEuGtMpNZ2jgNNed4bzGwsSw2HE92PoEonrckDzgemL");
+declare_id!("97pJxC2XGEU4ixNf23jcrH1GNiA4stnPGxvi6p22moNV");
 
 #[program]
 pub mod crowdfunding {
@@ -15,14 +15,16 @@ pub mod crowdfunding {
     /// Create a new crowdfunding campaign
     ///
     /// # Arguments
+    /// * `id` - Unique identifier for the campaign (allows creator to have multiple campaigns)
     /// * `goal` - The funding goal in lamports
     /// * `deadline` - Unix timestamp when the campaign ends
     pub fn create_campaign(
         ctx: Context<CreateCampaign>,
+        id: u64,
         goal: u64,
         deadline: i64,
     ) -> Result<()> {
-        instructions::create_campaign::handler(ctx, goal, deadline)
+        instructions::create_campaign::handler(ctx, id, goal, deadline)
     }
 
     /// Contribute funds to a campaign

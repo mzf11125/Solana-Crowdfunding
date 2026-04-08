@@ -1,10 +1,11 @@
 use anchor_lang::prelude::*;
 
 /// Campaign account that tracks the crowdfunding state
-/// Space: 8 (discriminator) + 32 (creator) + 8 (goal) + 8 (raised) + 8 (deadline) + 1 (claimed) = 65 bytes
+/// Space: 8 (discriminator) + 32 (creator) + 8 (id) + 8 (goal) + 8 (raised) + 8 (deadline) + 1 (claimed) = 73 bytes
 #[account]
 pub struct Campaign {
     pub creator: Pubkey,    // 32 bytes - The campaign creator's public key
+    pub id: u64,            // 8 bytes - Unique campaign ID for creator (allows multiple campaigns per creator)
     pub goal: u64,          // 8 bytes - Funding goal in lamports
     pub raised: u64,        // 8 bytes - Total amount raised in lamports
     pub deadline: i64,      // 8 bytes - Unix timestamp for campaign deadline

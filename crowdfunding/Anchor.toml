@@ -9,6 +9,9 @@ skip-lint = false
 [programs.localnet]
 crowdfunding = "3CEuGtMpNZ2jgNNed4bzGwsSw2HE92PoEonrckDzgemL"
 
+[programs.devnet]
+crowdfunding = "97pJxC2XGEU4ixNf23jcrH1GNiA4stnPGxvi6p22moNV"
+
 [registry]
 url = "https://api.apr.dev"
 

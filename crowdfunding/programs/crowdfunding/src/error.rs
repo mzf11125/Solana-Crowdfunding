@@ -18,4 +18,8 @@ pub enum ErrorCode {
     NoContribution,
     #[msg("Invalid vault authority")]
     InvalidVaultAuthority,
+    #[msg("Campaign deadline has passed, cannot contribute")]
+    CampaignExpired,
+    #[msg("Math operation would overflow")]
+    MathOverflow,
 }

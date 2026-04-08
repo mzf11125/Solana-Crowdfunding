@@ -6,14 +6,13 @@ A decentralized crowdfunding smart contract built with Anchor on Solana.
 
 | Property | Value |
 |----------|-------|
-| **Program ID** | `3CEuGtMpNZ2jgNNed4bzGwsSw2HE92PoEonrckDzgemL` |
+| **Program ID** | `97pJxC2XGEU4ixNf23jcrH1GNiA4stnPGxvi6p22moNV` |
 | **Network** | Solana Devnet |
-| **IDL Metadata** | `6pQuutdzBDES5UsfXYFuEiUbj5GdMxhL4R9wqg7Nu2yT` |
+| **IDL Metadata** | `8Dg3GoUjgrjRDCFw5RqpisZ2YKRM6odQjCBkzKFAkvRG` |
 
 ## Links
 
-- **Transaction**: [View on Solscan](https://solscan.io/tx/4XPk3CrfoKXZ5ZRw6d32nrDAA39y2cuo2417H7c2VHKEmJMYR6iQJzug9aSWs5CtNVDcwKXnW1JNmRNwvTDSmvH8?cluster=devnet)
-- **Program Account**: [View on Solscan](https://solscan.io/account/3CEuGtMpNZ2jgNNed4bzGwsSw2HE92PoEonrckDzgemL?cluster=devnet)
+- **Program Account**: [View on Solscan](https://solscan.io/account/97pJxC2XGEU4ixNf23jcrH1GNiA4stnPGxvi6p22moNV?cluster=devnet)
 
 ## Instructions
 

@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::state::{Campaign, Contribution};
+use crate::error::ErrorCode;
 
 #[derive(Accounts)]
 pub struct Contribute<'info> {
@@ -8,12 +9,12 @@ pub struct Contribute<'info> {
     pub creator: UncheckedAccount<'info>,
     #[account(
         mut,
-        seeds = [b"campaign", creator.key().as_ref()],
+        seeds = [b"campaign", creator.key().as_ref(), campaign.id.to_le_bytes().as_ref()],
         bump
     )]
     pub campaign: Account<'info, Campaign>,
     #[account(
-        init,
+        init_if_needed,
         payer = contributor,
         space = 8 + 32 + 32 + 8, // discriminator + Contribution struct
         seeds = [
@@ -37,6 +38,15 @@ pub struct Contribute<'info> {
 }
 
 pub fn handler(ctx: Context<Contribute>, amount: u64) -> Result<()> {
+    let campaign = &mut ctx.accounts.campaign;
+    let clock = Clock::get()?;
+
+    // CRITICAL: Prevent contributions after deadline
+    require!(
+        clock.unix_timestamp < campaign.deadline,
+        ErrorCode::CampaignExpired
+    );
+
     // Transfer SOL from contributor to vault
     let transfer_cpi_accounts = anchor_lang::system_program::Transfer {
         from: ctx.accounts.contributor.to_account_info(),
@@ -48,15 +58,22 @@ pub fn handler(ctx: Context<Contribute>, amount: u64) -> Result<()> {
     );
     anchor_lang::system_program::transfer(transfer_cpi_context, amount)?;
 
-    // Update campaign raised amount
-    let campaign = &mut ctx.accounts.campaign;
-    campaign.raised += amount;
+    // Update campaign raised amount with checked math to prevent overflow
+    campaign.raised = campaign.raised.checked_add(amount)
+        .ok_or(ErrorCode::MathOverflow)?;
 
-    // Initialize contribution account
+    // Initialize or update contribution account (allowing top-ups)
     let contribution = &mut ctx.accounts.contribution;
-    contribution.campaign = campaign.key();
-    contribution.contributor = ctx.accounts.contributor.key();
-    contribution.amount = amount;
+    if contribution.amount == 0 {
+        // First contribution - initialize
+        contribution.campaign = campaign.key();
+        contribution.contributor = ctx.accounts.contributor.key();
+        contribution.amount = amount;
+    } else {
+        // Additional contribution - add to existing amount
+        contribution.amount = contribution.amount.checked_add(amount)
+            .ok_or(ErrorCode::MathOverflow)?;
+    }
 
     msg!(
         "Contribution: {} lamports from {} to campaign {}",

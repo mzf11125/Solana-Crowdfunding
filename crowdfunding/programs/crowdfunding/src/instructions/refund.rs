@@ -9,7 +9,7 @@ pub struct Refund<'info> {
     pub creator: UncheckedAccount<'info>,
     #[account(
         mut,
-        seeds = [b"campaign", creator.key().as_ref()],
+        seeds = [b"campaign", creator.key().as_ref(), campaign.id.to_le_bytes().as_ref()],
         bump
     )]
     pub campaign: Account<'info, Campaign>,
@@ -37,7 +37,7 @@ pub struct Refund<'info> {
 }
 
 pub fn handler(ctx: Context<Refund>) -> Result<()> {
-    let campaign = &ctx.accounts.campaign;
+    let campaign = &mut ctx.accounts.campaign;
     let contribution = &ctx.accounts.contribution;
     let clock = Clock::get()?;
 
@@ -86,6 +86,10 @@ pub fn handler(ctx: Context<Refund>) -> Result<()> {
         campaign.key(),
         ctx.accounts.contributor.key()
     );
+
+    // Keep state accurate: subtract refunded amount from campaign raised total
+    campaign.raised = campaign.raised.checked_sub(contribution.amount)
+        .ok_or(ErrorCode::MathOverflow)?;
 
     // The contribution account is automatically closed due to `close = contributor`
     // This returns the rent-exempt lamports to the contributor

@@ -7,7 +7,7 @@ use crate::error::ErrorCode;
 pub struct Withdraw<'info> {
     #[account(
         mut,
-        seeds = [b"campaign", creator.key().as_ref()],
+        seeds = [b"campaign", creator.key().as_ref(), campaign.id.to_le_bytes().as_ref()],
         bump
     )]
     pub campaign: Account<'info, Campaign>,
